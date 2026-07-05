@@ -1,0 +1,224 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated/client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ── Enums ─────────────────────────────────────────────────
+
+enum Role {
+  OWNER
+  ADMIN
+  INVESTIGATOR
+  ANALYST
+  VIEWER
+}
+
+enum CaseStatus {
+  OPEN
+  IN_PROGRESS
+  UNDER_REVIEW
+  CLOSED
+  ARCHIVED
+}
+
+enum CasePriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum InvestigationStatus {
+  QUEUED
+  RUNNING
+  CORRELATING
+  ANALYZING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum TargetType {
+  DOMAIN
+  URL
+  IP
+  EMAIL
+  HASH
+  ASN
+  CIDR
+}
+
+enum EvidenceType {
+  DNS_RECORD
+  WHOIS
+  SSL_CERT
+  HTTP_RESPONSE
+  SCREENSHOT
+  SUBDOMAIN
+  IP_RESOLUTION
+  TECHNOLOGY
+  THREAT_INTEL
+  VULNERABILITY
+  PORT_SCAN
+  BANNER
+  RAW_JSON
+  RAW_TEXT
+  SCREENSHOT_HASH
+  OTHER
+}
+
+enum RiskLevel {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+// ── Organization & Auth ───────────────────────────────────
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  members        OrganizationMember[]
+  cases          Case[]
+  investigations Investigation[]
+
+  @@map("organizations")
+}
+
+model OrganizationMember {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  userId         String   @map("user_id")
+  role           Role     @default(VIEWER)
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@map("organization_members")
+}
+
+// ── Cases ─────────────────────────────────────────────────
+
+model Case {
+  id             String       @id @default(cuid())
+  organizationId String       @map("organization_id")
+  title          String
+  description    String?
+  status         CaseStatus   @default(OPEN)
+  priority       CasePriority @default(MEDIUM)
+  tags           String[]     @default([])
+  isPrivate      Boolean      @default(false) @map("is_private")
+  createdById    String       @map("created_by_id")
+  assignedToId   String?      @map("assigned_to_id")
+  createdAt      DateTime     @default(now()) @map("created_at")
+  updatedAt      DateTime     @updatedAt @map("updated_at")
+  closedAt       DateTime?    @map("closed_at")
+
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  investigations Investigation[]
+
+  @@index([organizationId, status])
+  @@index([createdById])
+  @@map("cases")
+}
+
+// ── Investigations ────────────────────────────────────────
+
+model Investigation {
+  id             String              @id @default(cuid())
+  organizationId String              @map("organization_id")
+  caseId         String              @map("case_id")
+  target         String
+  targetType     TargetType          @map("target_type")
+  normalizedTarget String            @map("normalized_target")
+  status         InvestigationStatus @default(QUEUED)
+  riskLevel      RiskLevel           @default(INFO) @map("risk_level")
+  riskScore      Float               @default(0) @map("risk_score")
+  summary        String?
+  startedAt      DateTime?           @map("started_at")
+  completedAt    DateTime?           @map("completed_at")
+  createdById    String              @map("created_by_id")
+  createdAt      DateTime            @default(now()) @map("created_at")
+  updatedAt      DateTime            @updatedAt @map("updated_at")
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  case         Case         @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  evidence     Evidence[]
+  collectorRuns CollectorRun[]
+
+  @@index([organizationId, caseId])
+  @@index([normalizedTarget])
+  @@index([status])
+  @@map("investigations")
+}
+
+// ── Evidence ──────────────────────────────────────────────
+
+model Evidence {
+  id              String       @id @default(cuid())
+  investigationId String       @map("investigation_id")
+  type            EvidenceType
+  source          String
+  title           String
+  data            Json
+  sha256          String
+  collectedAt     DateTime     @default(now()) @map("collected_at")
+  createdAt       DateTime     @default(now()) @map("created_at")
+
+  investigation Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@index([investigationId, type])
+  @@index([sha256])
+  @@map("evidence")
+}
+
+// ── Collector Runs ────────────────────────────────────────
+
+model CollectorRun {
+  id              String    @id @default(cuid())
+  investigationId String    @map("investigation_id")
+  collectorId     String    @map("collector_id")
+  status          String    @default("pending")
+  startedAt       DateTime? @map("started_at")
+  completedAt     DateTime? @map("completed_at")
+  error           String?
+  resultCount     Int       @default(0) @map("result_count")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  investigation Investigation @relation(fields: [investigationId], references: [id], onDelete: Cascade)
+
+  @@index([investigationId, collectorId])
+  @@map("collector_runs")
+}
+
+// ── Audit Log ─────────────────────────────────────────────
+
+model AuditLog {
+  id             String   @id @default(cuid())
+  organizationId String   @map("organization_id")
+  userId         String   @map("user_id")
+  action         String
+  resource       String
+  resourceId     String?  @map("resource_id")
+  metadata       Json?
+  ipAddress      String?  @map("ip_address")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@index([organizationId, createdAt])
+  @@index([userId])
+  @@map("audit_logs")
+}

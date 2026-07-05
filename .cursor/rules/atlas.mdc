@@ -1,0 +1,40 @@
+---
+description: Atlas platform development rules
+globs:
+alwaysApply: true
+---
+
+# Atlas Development Rules
+
+## Architecture
+
+- Never generate placeholder components or fake APIs
+- Never hardcode mock data in production paths
+- Every OSINT module must be a plugin implementing the Collector protocol
+- Every API integration gets its own adapter in `integrations/`
+- Keep files under 300 lines — split into modules
+- Separate frontend (`apps/web`) and backend (`apps/api`) strictly
+
+## Code Quality
+
+- TypeScript strict mode, no `any` types
+- Zod validation on all API inputs
+- Repository pattern for data access
+- Service layer for business logic
+- Always include loading, empty, and error states
+- Always include retry logic for async operations
+
+## UI
+
+- Design palette: background `#09090B`, cards `#111113`, primary `#4F46E5`
+- Fonts: Inter (UI), JetBrains Mono (code)
+- Premium enterprise feel — avoid generic dashboard templates
+- Framer Motion for transitions and micro-interactions
+
+## Security
+
+- Input validation on all endpoints
+- JWT validation via Supabase
+- RLS on all database tables
+- SHA256 hash on every evidence item
+- Audit log all mutations
