@@ -4,8 +4,7 @@
   "private": true,
   "description": "Enterprise Website Intelligence & OSINT Investigation Platform",
   "workspaces": [
-    "apps/*",
-    "packages/*"
+    "apps/web"
   ],
   "scripts": {
     "dev": "npm run dev --workspace=web",
@@ -13,8 +12,8 @@
     "dev:api": "cd apps/api && uvicorn atlas.main:app --reload --host 0.0.0.0 --port 8000",
     "build": "npm run build --workspace=web",
     "lint": "npm run lint --workspace=web",
-    "db:generate": "npm run generate --workspace=@atlas/database",
-    "db:push": "npm run push --workspace=@atlas/database"
+    "db:generate": "npm --prefix packages/database run generate",
+    "db:push": "npm --prefix packages/database run push"
   },
   "engines": {
     "node": ">=20"
