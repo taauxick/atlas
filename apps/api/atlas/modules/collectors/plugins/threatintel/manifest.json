@@ -1,0 +1,11 @@
+{
+  "id": "threatintel",
+  "name": "Threat Intelligence",
+  "description": "VirusTotal and SecurityTrails reputation data",
+  "category": "security",
+  "version": "1.0.0",
+  "targetTypes": ["DOMAIN", "URL", "IP"],
+  "enabled": false,
+  "cacheTtlSeconds": 3600,
+  "provider": "virustotal"
+}

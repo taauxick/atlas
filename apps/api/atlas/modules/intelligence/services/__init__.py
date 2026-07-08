@@ -1,0 +1,1 @@
+from atlas.modules.intelligence.services.pipeline import intelligence_pipeline

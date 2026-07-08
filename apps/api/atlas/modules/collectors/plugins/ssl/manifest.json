@@ -1,0 +1,11 @@
+{
+  "id": "ssl",
+  "name": "SSL Certificate",
+  "description": "Live TLS certificate chain, issuer, validity, and SANs via WhoisFreaks",
+  "category": "infrastructure",
+  "version": "1.0.0",
+  "targetTypes": ["DOMAIN", "URL"],
+  "enabled": true,
+  "cacheTtlSeconds": 86400,
+  "provider": "whoisfreaks"
+}

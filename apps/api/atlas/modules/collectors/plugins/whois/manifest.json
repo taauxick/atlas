@@ -1,0 +1,11 @@
+{
+  "id": "whois",
+  "name": "WHOIS Lookup",
+  "description": "Live domain registration data via WhoisFreaks API (registrar, contacts, dates, nameservers)",
+  "category": "infrastructure",
+  "version": "2.0.0",
+  "targetTypes": ["DOMAIN", "URL"],
+  "enabled": true,
+  "cacheTtlSeconds": 86400,
+  "provider": "whoisfreaks"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "dns",
+  "name": "DNS Intelligence",
+  "description": "Live DNS records (A, AAAA, MX, NS, TXT, SOA, SPF) via WhoisFreaks",
+  "category": "infrastructure",
+  "version": "2.0.0",
+  "targetTypes": ["DOMAIN", "URL"],
+  "enabled": true,
+  "cacheTtlSeconds": 3600,
+  "provider": "whoisfreaks"
+}

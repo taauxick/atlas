@@ -1,0 +1,10 @@
+{
+  "id": "http",
+  "name": "HTTP Analysis",
+  "description": "Fetches HTTP headers, status, redirects, and security headers",
+  "category": "web",
+  "version": "1.0.0",
+  "targetTypes": ["DOMAIN", "URL", "IP"],
+  "enabled": true,
+  "cacheTtlSeconds": 1800
+}

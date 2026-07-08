@@ -1,0 +1,97 @@
+---
+description: Atlas platform development standards (Part 6)
+globs:
+alwaysApply: true
+---
+
+# Atlas Development Standards
+
+## General Rules
+
+- Build production-quality code — never demo, fake APIs, placeholders, or hardcoded data
+- Never hardcode API keys
+- Always include loading, empty, error, retry, and validation states
+- Keep components under 300 lines, functions under 60 lines
+- Prefer composition over inheritance
+- One responsibility per folder: UI, business logic, services, API, database, workers, plugins, utilities
+
+## Code Style
+
+- TypeScript strict mode — never use `any`
+- Use interfaces, reusable utilities, hooks, and layouts
+- Server Components first; Client Components only when required
+- Use Suspense, lazy loading, React Query, and Zustand — never deep prop drilling
+
+## FastAPI
+
+- Everything async with typed responses and OpenAPI docs
+- Dependency injection, repository pattern, service layer
+- Never put business logic in routers
+- Use background tasks / Celery for async work
+
+## Database
+
+- UUID primary keys, foreign keys, indexes, soft delete, JSONB when needed
+- Normalize first — never duplicate data
+
+## API Standard Response
+
+Every endpoint returns:
+
+```json
+{ "success", "message", "data", "errors", "meta" }
+```
+
+Every endpoint must have: validation, authentication, authorization, rate limiting, audit log.
+
+## Error Handling
+
+- Structured exceptions with meaningful messages
+- Retry transient failures, log everything
+
+## Cache (Redis)
+
+TTL-based caching for WHOIS, DNS, threat intel, certificates, risk scores.
+
+## Queue (Celery)
+
+Independent workers with retry, priority, dead letter queue, progress updates.
+
+## Security
+
+OWASP Top 10, JWT, RLS, encrypted secrets, HTTPS, CSP, CSRF, XSS protection, parameterized queries.
+
+## Plugins
+
+Every collector is a plugin with:
+
+```
+manifest.json
+config.py
+collector.py
+normalizer.py
+tests.py
+```
+
+## AI
+
+Never hallucinate. Cite investigation sources. Distinguish facts from inference. Never overwrite raw evidence.
+
+## Testing
+
+Unit, integration, API, and Playwright E2E tests. Target 80% coverage minimum.
+
+## Before Writing Code
+
+1. Analyze existing project structure
+2. Reuse existing components
+3. Never duplicate logic or refactor unrelated files
+4. Generate small, reviewable changes
+5. Add tests for new functionality
+6. Update documentation after major changes
+
+## UI
+
+- Palette: background `#09090B`, cards `#111113`, primary `#4F46E5`
+- Fonts: Inter (UI), JetBrains Mono (code)
+- Premium enterprise feel — not generic dashboard templates
